@@ -11,6 +11,8 @@ Class {
 { #category : 'instance creation' }
 Dice class >> with: anArrayMadeOfDice [
 
+	anArrayMadeOfDice isEmpty ifTrue: [
+		Error signal: 'Dice collection cannot be empty' ].
 	^ self new initializeWith: anArrayMadeOfDice
 ]
 
@@ -20,14 +22,23 @@ Dice >> initializeWith: anArrayMadeOfDice [
 	diceCollection := anArrayMadeOfDice
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 Dice >> maxThrow [
 
 	^ diceCollection sum: [ :die | die maxThrow ]
 ]
 
-{ #category : 'initialization' }
+{ #category : 'throwing' }
 Dice >> throw [
 
-	^ (diceCollection collect: [ :eachDie | eachDie throw ] )sum
+	^ (diceCollection collect: [ :eachDie | eachDie throw ]) sum
+]
+
+{ #category : 'throwing' }
+Dice >> throwFor: aShip rewardingWith: someRewards [
+
+	| result |
+	result := self throw.
+	result = self maxThrow ifTrue: [ someRewards applyTo: aShip ].
+	^ result
 ]

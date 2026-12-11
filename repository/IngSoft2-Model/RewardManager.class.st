@@ -9,6 +9,14 @@ Class {
 }
 
 { #category : 'instance creation' }
+RewardManager class >> default [
+
+	^ self with: {
+			  ((FuelBuffReward by: 1) -> 0.2).
+			  ((FuelDebuffReward by: 1) -> 0.8) }
+]
+
+{ #category : 'instance creation' }
 RewardManager class >> with: aCollection [ 
 	^ self new initializeWith: aCollection
 

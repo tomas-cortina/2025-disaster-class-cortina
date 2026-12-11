@@ -6,61 +6,40 @@ Class {
 		'board',
 		'activeCards',
 		'turnManager',
-		'nextShip',
-		'lastCard',
-		'lastUsedCardTarget'
+		'lastCard'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 CardEnforcer class >> withShips: someShips withBoard: aBoard withTurnManager: aTurnManager [
-	^self new initializeWithShips: someShips withBoard: aBoard withTurnManager: aTurnManager 
+
+	^ self new
+		  initializeWithShips: someShips
+		  withBoard: aBoard
+		  withTurnManager: aTurnManager
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> addActiveCardEffect: aCard [ 
+{ #category : 'effects' }
+CardEnforcer >> addActiveCardEffect: aCard [
+
 	activeCards add: aCard
-
-
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> applyAccelerationEffect [
-
-	ships do: [ :ship | ship changeDiceAdjustmentBy: 1 ]
-]
-
-{ #category : 'initialization' }
-CardEnforcer >> applyLastCardEffectTo: aShip [ 
+{ #category : 'effects' }
+CardEnforcer >> applyLastCardEffectTo: aShip [
 
 	board applyLastCardEffectTo: aShip
-
-
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> applyOverloadEffectTo: affectedSpaceship [
+{ #category : 'effects' }
+CardEnforcer >> changeDiceAdjustmentOfAllShipsBy: anAmount [
 
-	affectedSpaceship changeDiceAdjustmentBy: -2
+	ships do: [ :ship | ship changeDiceAdjustmentBy: anAmount ]
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> board [
-	^board
-
-]
-
-{ #category : 'as yet unclassified' }
-CardEnforcer >> createAlliance: aSpaceship [ 
-
-	nextShip allyWith: aSpaceship.
-	aSpaceship allyWith: nextShip
-
-]
-
-{ #category : 'initialization' }
+{ #category : 'removing' }
 CardEnforcer >> disableCardEffect: aCard [
 
 	activeCards
@@ -69,11 +48,12 @@ CardEnforcer >> disableCardEffect: aCard [
 	aCard removeEffectsWith: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'searching' }
 CardEnforcer >> findShip: aShipName [
-	^ships detect: [ :ship | ship name = aShipName ]
-		ifNone: [ Error signal: 'No ship name found' ]
 
+	^ ships
+		  detect: [ :ship | ship name = aShipName ]
+		  ifNone: [ Error signal: 'No ship name found' ]
 ]
 
 { #category : 'initialization' }
@@ -86,34 +66,35 @@ CardEnforcer >> initializeWithShips: someShips withBoard: aBoard withTurnManager
 	lastCard := NullCard new
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> playCard: aCard from: aShip target: aTarget [ 
-	nextShip := turnManager currentTurnsShip.
+{ #category : 'effects' }
+CardEnforcer >> invertCell: anIndex [
+
+	board invertCellAt: anIndex
+]
+
+{ #category : 'playing' }
+CardEnforcer >> playCard: aCard from: aShip target: aTarget [
+
 	aCard verifyCanBePlayedBy: aShip with: turnManager.
+	aShip verifyHas: aCard.
 	aCard use: self from: aShip target: aTarget.
 	aShip useCard: aCard.
-	lastCard := aCard lastUsedCard: lastCard.
-	
-
+	lastCard := aCard lastUsedCard: lastCard
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> redoLastCardFrom: aSpaceship target: aTarget [ 
-	
-	nextShip := turnManager currentTurnsShip.
-	lastCard verifyCanBePlayedBy: aSpaceship with: turnManager.
-	lastCard use: self from: aSpaceship target: aTarget .
+{ #category : 'playing' }
+CardEnforcer >> redoLastCardFrom: aShip target: aTarget [
 
+	lastCard verifyCanBePlayedBy: aShip with: turnManager.
+	lastCard use: self from: aShip target: aTarget
 ]
 
-{ #category : 'initialization' }
-CardEnforcer >> removeAccelerationEffect [
+{ #category : 'effects' }
+CardEnforcer >> timeMachineEffectTo: aTarget [
 
-	ships do: [ :ship | ship changeDiceAdjustmentBy: -1 ]
-]
-
-{ #category : 'initialization' }
-CardEnforcer >> turnManager [ 
-	^turnManager 
-
+	| ship |
+	ship := self findShip: aTarget.
+	ship verifyCanRestoreFuelWithAlly.
+	ship restoreFuel.
+	ship restoreAllyFuel
 ]

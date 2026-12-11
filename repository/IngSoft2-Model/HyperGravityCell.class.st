@@ -8,21 +8,26 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 HyperGravityCell class >> requiringMinimumRoll: aNumber [
 
 	^ self new initializeWithRequiredRoll: aNumber
 ]
 
-{ #category : 'as yet unclassified' }
-HyperGravityCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+HyperGravityCell >> applyInvertedEffectTo: aShip in: aBoard [
+
+	aShip changeRequiredRollTo: 0
+]
+
+{ #category : 'effects' }
+HyperGravityCell >> applyNormalEffectTo: aShip in: aBoard [
 
 	aShip changeRequiredRollTo: requiredRoll
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'initialization' }
 HyperGravityCell >> initializeWithRequiredRoll: aNumber [
 
-	super initialize.
 	requiredRoll := aNumber
 ]

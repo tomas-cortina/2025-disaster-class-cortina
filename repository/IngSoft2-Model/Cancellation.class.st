@@ -5,7 +5,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 Cancellation >> use: aCardEnforcer from: cardThrower target: aTarget [
 
 	aCardEnforcer disableCardEffect: aTarget

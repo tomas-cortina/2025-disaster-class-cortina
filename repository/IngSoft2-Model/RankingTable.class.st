@@ -9,7 +9,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 RankingTable class >> forPlayers: players withGameboard: aGameboard [
 
 	^ self new initializeWith: players and: aGameboard

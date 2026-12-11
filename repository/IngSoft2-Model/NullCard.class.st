@@ -5,8 +5,20 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-NullCard >> verifyCanBePlayedBy: aSpaceship with: aTurnManager [ 
-	Error signal: 'There is no card to redo'
+{ #category : 'playing' }
+NullCard >> signalThereIsNoCardToRedo [
 
+	Error signal: 'There is no card to redo'
+]
+
+{ #category : 'playing' }
+NullCard >> use: aCardEnforcer from: cardThrower target: aTarget [
+
+	self signalThereIsNoCardToRedo
+]
+
+{ #category : 'playing' }
+NullCard >> verifyCanBePlayedBy: aShip with: aTurnManager [
+
+	self signalThereIsNoCardToRedo
 ]

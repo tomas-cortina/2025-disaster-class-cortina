@@ -5,8 +5,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-CardCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+CardCell >> applyInvertedEffectTo: aShip in: aBoard [
 
-	aShip giveCard: aBoard possibleCards atRandom
+	aShip discardRandomCard
+]
+
+{ #category : 'effects' }
+CardCell >> applyNormalEffectTo: aShip in: aBoard [
+
+	aBoard dealRandomCardTo: aShip
 ]

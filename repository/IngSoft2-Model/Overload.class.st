@@ -8,16 +8,16 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'removing' }
 Overload >> removeEffectsWith: aCardEnforcer [
 
 	overloadedShip changeDiceAdjustmentBy: 2
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 Overload >> use: aCardEnforcer from: cardThrower target: aTarget [
 
 	overloadedShip := aCardEnforcer findShip: aTarget.
-	aCardEnforcer applyOverloadEffectTo: overloadedShip.
+	overloadedShip changeDiceAdjustmentBy: -2.
 	aCardEnforcer addActiveCardEffect: self
 ]

@@ -8,33 +8,39 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-WormholeCell class >> newPairIn: aBoard at: firstPosition and: secondPosition [ 
-	| aWormhole anotherWormhole |
-	aWormhole := self new.
-	anotherWormhole := self new.
+{ #category : 'instance creation' }
+WormholeCell class >> newPairIn: someCells at: aPosition and: anotherPosition [
 
-	aWormhole linkWith: anotherWormhole.
-	anotherWormhole linkWith: aWormhole.
-
-	aBoard at: firstPosition put: aWormhole.
-	aBoard at: secondPosition put: anotherWormhole.
-
+	| firstWormhole secondWormhole |
+	firstWormhole := FirstWormhole new.
+	secondWormhole := SecondWormhole new.
+	firstWormhole linkWith: secondWormhole.
+	secondWormhole linkWith: firstWormhole.
+	someCells at: (aPosition min: anotherPosition) put: firstWormhole.
+	someCells at: (aPosition max: anotherPosition) put: secondWormhole
 ]
 
-{ #category : 'as yet unclassified' }
-WormholeCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+WormholeCell >> applyNormalEffectTo: aShip in: aBoard [
 
-	| currentCell |
-
-	currentCell := aBoard whereIs: aShip.
-
-	currentCell leaves: aShip.
-	linkedCell enters: aShip
+	aBoard transport: aShip to: linkedCell
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'effects' }
+WormholeCell >> invert [
+
+	self onlyInvertSelf.
+	linkedCell onlyInvertSelf
+]
+
+{ #category : 'initialization' }
 WormholeCell >> linkWith: anotherWormholeCell [
 
 	linkedCell := anotherWormholeCell
+]
+
+{ #category : 'effects' }
+WormholeCell >> onlyInvertSelf [
+
+	super invert
 ]

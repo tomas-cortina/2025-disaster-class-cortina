@@ -1,26 +1,38 @@
 Class {
 	#name : 'Card',
 	#superclass : 'Object',
-	#instVars : [
-		'ships',
-		'name'
-	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-Card >> lastUsedCard: aCard [ 
+{ #category : 'instance creation' }
+Card class >> defaultDeck [
+
+	^ {
+		  Cancellation new.
+		  Repeat new.
+		  Acceleration new.
+		  Ally new.
+		  Overload new.
+		  Redo new.
+		  Reversal new.
+		  TimeMachine new } shuffled
+]
+
+{ #category : 'playing' }
+Card >> lastUsedCard: aCard [
 
 	^ self
 ]
 
-{ #category : 'as yet unclassified' }
-Card >> use: aCardManager from: cardThrower target: aTarget [ 
+{ #category : 'playing' }
+Card >> use: aCardEnforcer from: cardThrower target: aTarget [
+
 	self subclassResponsibility
 ]
 
-{ #category : 'as yet unclassified' }
-Card >> verifyCanBePlayedBy: aSpaceship with: aTurnManager [ 
+{ #category : 'playing' }
+Card >> verifyCanBePlayedBy: aShip with: aTurnManager [
+
 	self subclassResponsibility
 ]

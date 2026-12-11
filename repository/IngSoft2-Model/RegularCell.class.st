@@ -1,6 +1,3 @@
-"
-Represents a cell which has the capacity to hold a ship.
-"
 Class {
 	#name : 'RegularCell',
 	#superclass : 'Cell',
@@ -8,8 +5,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-RegularCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+RegularCell >> applyInvertedEffectTo: aShip in: aBoard [
 
-	"Por defecto, una celda regular no aplica ningún efecto."
+	^ self
+]
+
+{ #category : 'effects' }
+RegularCell >> applyNormalEffectTo: aShip in: aBoard [
+
+	^ self
 ]

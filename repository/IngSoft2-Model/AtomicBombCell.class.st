@@ -5,8 +5,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-AtomicBombCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+AtomicBombCell >> applyInvertedEffectTo: aShip in: aBoard [
+
+	self applyNormalEffectTo: aShip in: aBoard
+]
+
+{ #category : 'effects' }
+AtomicBombCell >> applyNormalEffectTo: aShip in: aBoard [
 
 	aBoard moveAllToStart
 ]

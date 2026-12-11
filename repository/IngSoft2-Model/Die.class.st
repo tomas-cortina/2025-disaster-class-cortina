@@ -27,7 +27,7 @@ Die >> initializeWith: numberOfSides [
 	aNumberOfSides := numberOfSides
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 Die >> maxThrow [
 
 	^ aNumberOfSides

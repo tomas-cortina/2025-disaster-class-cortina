@@ -5,15 +5,15 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'removing' }
 Acceleration >> removeEffectsWith: aCardEnforcer [
 
-	aCardEnforcer removeAccelerationEffect
+	aCardEnforcer changeDiceAdjustmentOfAllShipsBy: -1
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 Acceleration >> use: aCardEnforcer from: cardThrower target: aTarget [
 
-	aCardEnforcer applyAccelerationEffect.
+	aCardEnforcer changeDiceAdjustmentOfAllShipsBy: 1.
 	aCardEnforcer addActiveCardEffect: self
 ]

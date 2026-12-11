@@ -8,26 +8,35 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 HyperJumpCell class >> withLengths: aCollectionOfLenghts [
 
 	^ self new initializeWith: aCollectionOfLenghts
 ]
 
-{ #category : 'as yet unclassified' }
-HyperJumpCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+HyperJumpCell >> applyInvertedEffectTo: aShip in: aBoard [
 
-	| anAmountToMove |
-	anAmountToMove := lengths first.
-	lengths removeFirst.
-	lengths addLast: anAmountToMove.
+	aShip move: (self nextLengthIn: aBoard) negated in: aBoard
+]
 
-	aShip move: (anAmountToMove toCellsOf: aBoard) in: aBoard
+{ #category : 'effects' }
+HyperJumpCell >> applyNormalEffectTo: aShip in: aBoard [
+
+	aShip move: (self nextLengthIn: aBoard) in: aBoard
 ]
 
 { #category : 'initialization' }
 HyperJumpCell >> initializeWith: someLengths [
 
-	lengths := someLengths.
-	^ self
+	lengths := someLengths asOrderedCollection
+]
+
+{ #category : 'effects' }
+HyperJumpCell >> nextLengthIn: aBoard [
+
+	| length |
+	length := lengths removeFirst.
+	lengths addLast: length.
+	^ length toCellsOf: aBoard
 ]

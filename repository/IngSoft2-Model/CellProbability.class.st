@@ -10,7 +10,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 CellProbability class >> cellCreation: aCellCreationBlock rangeStart: aRangeStart rangeEnd: aRangeEnd [
 
 	^ self new

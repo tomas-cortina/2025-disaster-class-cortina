@@ -2004,3 +2004,1527 @@ GameTests >> test061WhenRepeatCardIsUsedThenBlackHoleEffectIsAppliedAgainToTarge
 	self assert: (aGame positions at: aShip) equals: 2.
 	self assert: (aGame positions at: anotherShip) equals: 7
 ]
+
+{ #category : 'tests' }
+GameTests >> test062WhenAReversalCardIsPlayedOnAMoonWalkSquareThenThatSquareSendsEveryoneExceptTheLanderForward [
+
+	| someDice someCells aGame reversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 11.
+	self assert: (aGame positions at: 'Orion') equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test063WhenAMoonWalkSquareIsRevertedTwiceItGoesBackToNormal [
+
+	| someDice someCells aGame reversalCard anotherReversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	anotherReversalCard := (aGame deckOf: 'Orion') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playCard: anotherReversalCard from: 'Orion' to: 10.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self assert: (aGame positions at: 'Orion') equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test064WhenAReversalCardIsCancelledThenTheSquareGoesBackToNormal [
+
+	| someDice someCells aGame reversalCard cancellationCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	cancellationCard := (aGame deckOf: 'Apollo') second.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playCard: cancellationCard from: 'Apollo' to: reversalCard.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self assert: (aGame positions at: 'Orion') equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test065WhenASquareIsInvertedTwiceTheOneOfTheReversalCardsGetsCancelledThenTheSquareStaysInverted [
+
+	| someDice someCells aGame reversalCard anotherReversalCard cancellationCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	anotherReversalCard := (aGame deckOf: 'Orion') first.
+	cancellationCard := (aGame deckOf: 'Apollo') second.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playCard: anotherReversalCard from: 'Orion' to: 10.
+	aGame playCard: cancellationCard from: 'Apollo' to: reversalCard.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 11.
+	self assert: (aGame positions at: 'Orion') equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test066WhenASquareIsRevertedTwiceThenItGetsBackToNormal [
+
+	| someDice someCells aGame reversalCard redoCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Redo new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	redoCard := (aGame deckOf: 'Apollo') second.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playCard: redoCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self assert: (aGame positions at: 'Orion') equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test067ReversalCardHasNoEffectOnAtomicBombSquare [
+
+	| someDice someCells aGame reversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 7 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: AtomicBombCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame positions at: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+GameTests >> test068WhenBlackHoleIsInvertedThenItMovesPlayersForward [
+
+	| someDice someCells aGame reversalCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 3 4 8 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 8 put: BlackHoleCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 14
+		         and: 15
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new.
+				         Acceleration new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 8.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 12
+]
+
+{ #category : 'tests' }
+GameTests >> test069WhenAHyperJumpSquareIsInvertedThenItMovesPlayersBackwards [
+
+	| someDice someCells aGame reversalCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 9 9 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: (HyperJumpCell withLengths: {
+				 2 parsecs.
+				 3 lightYears } asOrderedCollection).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 15
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new.
+				         Acceleration new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 8.
+	self assert: (aGame positions at: 'Orion') equals: 9
+]
+
+{ #category : 'tests' }
+GameTests >> test070WhenReversalIsPlayedOnHyperGravityThenPlayersThatLandThereDontHaveExpectedNumber [
+
+	| someDice someCells aGame reversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 2 2 3 2 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 3 put: (HyperGravityCell requiringMinimumRoll: 4).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Cancellation new }.
+
+	reversalCard := (aGame deckOf: 'Orion') first.
+
+	aGame playTurn.
+	aGame playCard: reversalCard from: 'Orion' to: 3.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 3.
+	self assert: (aGame positions at: 'Orion') equals: 5
+]
+
+{ #category : 'tests' }
+GameTests >> test071WhenCardSquareIsInvertedThenItRemovesACardFromPlayer [
+
+	| someDice someCells aGame reversalCard overloadCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 9 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: CardCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Overload new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	overloadCard := (aGame deckOf: 'Orion') second.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame deckOf: 'Apollo') isEmpty.
+	self
+		should: [ aGame playCard: overloadCard from: 'Apollo' to: 'Orion' ]
+		raise: Error
+		withMessageText: 'Apollo does not have a Overload card'
+]
+
+{ #category : 'tests' }
+GameTests >> test072WhenWormholeIsInvertedAndPlayerLandsInFirstWormholeAndPlayerIsInTheFirstLapThenItSendsThemBackToTheStart [
+
+	| someDice aGame reversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 3 15 20 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 4
+		         and: 5
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new.
+				         Acceleration new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 4.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 0.
+
+	aGame playTurn.
+
+	self assert: aGame isOver
+]
+
+{ #category : 'tests' }
+GameTests >> test073WhenWormholeIsInvertedAndPlayerLandsInSecondWormholeThenItMovesThemToTheFirstWormholeInTheNextLap [
+
+	| someDice aGame reversalCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 4 12 15 50 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 4
+		         and: 5
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new.
+				         Acceleration new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 4.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 4.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 1.
+	self assert: aGame isOver
+]
+
+{ #category : 'tests' }
+GameTests >> test074WhenWormholeIsInvertedAndPlayerLandsInFirstWormholeAfterTheFirstLapThenItMovesThemToTheSecondWormholeInThePreviousLap [
+
+	| someDice aGame reversalCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 14 4 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 4
+		         and: 10
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 3
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 4.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 10.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 0
+]
+
+{ #category : 'tests' }
+GameTests >> test075WhenAReversalCardIsPlayedOnARegularSquareThenNothingChanges [
+
+	| someDice aGame reversalCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 4 3 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 5.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 5
+]
+
+{ #category : 'tests' }
+GameTests >> test076ErrorWhenAReversalCardIsPlayedOnASquareOutsideTheBoardAndTheCardIsKept [
+
+	| someDice aGame reversalCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 4 3 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Ally new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+
+	self
+		should: [ aGame playCard: reversalCard from: 'Apollo' to: 16 ]
+		raise: Error
+		withMessageText: 'Cell index out of bounds'.
+	self assert: ((aGame deckOf: 'Apollo') includes: reversalCard)
+]
+
+{ #category : 'tests' }
+GameTests >> test077WhenCardSquareIsInvertedAndThePlayerHasNoCardsThenNothingHappens [
+
+	| someDice someCells aGame reversalCard accelerationCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 8 3 20 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: CardCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 13
+		         and: 14
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Reversal new.
+				         Acceleration new }.
+
+	reversalCard := (aGame deckOf: 'Apollo') first.
+	accelerationCard := (aGame deckOf: 'Apollo') second.
+
+	aGame playCard: reversalCard from: 'Apollo' to: 10.
+	aGame playCard: accelerationCard from: 'Apollo' to: 'Apollo'.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 10.
+	self assert: (aGame deckOf: 'Apollo') isEmpty
+]
+
+{ #category : 'tests' }
+GameTests >> test078WhenPlayerThrowsTimeMachineCardThenTheirFuelGoesBackToTheStateItWasTwoTurnsAgo [
+
+	| someDice aGame timeMachineCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 10 8 9 10 2 10 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 100)
+		         withWormholesAt: 99
+		         and: 100
+		         onABoardSized: 100
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         TimeMachine new.
+				         Ally new.
+				         Acceleration new }.
+
+	timeMachineCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame playCard: timeMachineCard from: 'Apollo' to: 'Apollo'.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 38.
+
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1
+]
+
+{ #category : 'tests' }
+GameTests >> test079ErrorWhenAPlayerThrowsTimeMachineCardBeforeTwoTurnsHavePassed [
+
+	| someDice aGame timeMachineCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 10 8 9 10 1 10 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 100)
+		         withWormholesAt: 99
+		         and: 100
+		         onABoardSized: 100
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         TimeMachine new.
+				         Ally new.
+				         Acceleration new }.
+
+	timeMachineCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playTurn.
+
+	self
+		should: [
+		aGame playCard: timeMachineCard from: 'Apollo' to: 'Apollo' ]
+		raise: Error
+		withMessageText: 'Apollo has not played two turns'.
+	self assert: ((aGame deckOf: 'Apollo') includes: timeMachineCard)
+]
+
+{ #category : 'tests' }
+GameTests >> test080ErrorWhenPlayerThrowsTimeMachineCardAndAllyHasNotReachedTwoTurns [
+
+	| someDice aGame timeMachineCard allyCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 10 8 9 10 1 10 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 100)
+		         withWormholesAt: 99
+		         and: 100
+		         onABoardSized: 100
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         TimeMachine new.
+				         Ally new.
+				         Acceleration new }.
+
+	timeMachineCard := (aGame deckOf: 'Apollo') first.
+	allyCard := (aGame deckOf: 'Apollo') second.
+
+	aGame playCard: allyCard from: 'Apollo' to: 'Orion'.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+
+	self
+		should: [
+		aGame playCard: timeMachineCard from: 'Apollo' to: 'Apollo' ]
+		raise: Error
+		withMessageText: 'Orion has not played two turns'
+]
+
+{ #category : 'tests' }
+GameTests >> test081TimeMachineCardCanBeUsedOnOtherPlayer [
+
+	| someDice aGame timeMachineCard |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 2 9 2 9 2 9 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 100)
+		         withWormholesAt: 99
+		         and: 100
+		         onABoardSized: 100
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         TimeMachine new.
+				         Ally new.
+				         Acceleration new }.
+
+	timeMachineCard := (aGame deckOf: 'Apollo') first.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playCard: timeMachineCard from: 'Apollo' to: 'Orion'.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 7.
+	self assert: (aGame positions at: 'Orion') equals: 28
+]
+
+{ #category : 'tests' }
+GameTests >> test082WhenTimeMachineCardIsPlayedAndThereIsAnAllianceThenItRestoresBothOfTheSpaceshipsFuel [
+
+	| someDice aGame timeMachineCard allyCard cancellationCard |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 9 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 100)
+		         withWormholesAt: 99
+		         and: 100
+		         onABoardSized: 100
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         TimeMachine new.
+				         Ally new.
+				         Cancellation new }.
+
+	timeMachineCard := (aGame deckOf: 'Apollo') first.
+	allyCard := (aGame deckOf: 'Apollo') second.
+	cancellationCard := Cancellation new.
+	(aGame findShip: 'Apollo') giveCard: cancellationCard.
+
+	aGame playCard: allyCard from: 'Apollo' to: 'Orion'.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playCard: timeMachineCard from: 'Apollo' to: 'Apollo'.
+	aGame playCard: cancellationCard from: 'Apollo' to: allyCard.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 28.
+	self assert: (aGame positions at: 'Orion') equals: 28
+]
+
+{ #category : 'tests' }
+GameTests >> test083GameWinnerWithMoreThanOneLap [
+
+	| someDice aGame |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 8 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 10)
+		         withWormholesAt: 2
+		         and: 10
+		         onABoardSized: 10
+		         whichToParsecsIs: 100
+		         forLaps: 3
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame skipTurn.
+	aGame playTurn.
+
+	self deny: aGame isOver.
+
+	aGame playTurn.
+
+	self assert: aGame winner name equals: 'Apollo'
+]
+
+{ #category : 'tests' }
+GameTests >> test084GameWinnerWithMoreThanOnePlayer [
+
+	| someDice aGame |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 9 7 3 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 11)
+		         withWormholesAt: 4
+		         and: 5
+		         onABoardSized: 11
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: aGame winner name equals: 'Apollo'
+]
+
+{ #category : 'tests' }
+GameTests >> test085WhenAGameIsCreatedCheckThatItIsNotOver [
+
+	| aGame |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 6 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 12)
+		         withWormholesAt: 4
+		         and: 5
+		         onABoardSized: 12
+		         whichToParsecsIs: 100
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	self deny: aGame isOver
+]
+
+{ #category : 'tests' }
+GameTests >> test086WhenPlayerReachesTheEndOnFirstLapThenGameIsNotOver [
+
+	| someDice aGame |
+	someDice := OrderedCollection
+		            with: (CustomDie withRolls: #( 10 ))
+		            with: (CustomDie withRolls: #( 5 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 7
+		         and: 8
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 1.
+	self deny: aGame isOver
+]
+
+{ #category : 'tests' }
+GameTests >> test087WhenPlayersCompleteALapThenShowNumbersOfLapsCompleted [
+
+	| someDice aGame |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 15 15 )).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 15)
+		         withWormholesAt: 7
+		         and: 8
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 1.
+	self assert: (aGame lapsCompletedOf: 'Orion') equals: 0.
+
+	aGame playTurn.
+
+	self assert: (aGame lapsCompletedOf: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+GameTests >> test088WhenPlayerCompletesLapAndLandsOnBlackHoleInInitialSquaresThenGoesBackwardsToPreviousLap [
+
+	| someDice someCells aGame |
+	someDice := OrderedCollection with: (CustomDie withRolls: #( 10 4 3 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 3 put: BlackHoleCell new.
+	someCells at: 8 put: BlackHoleCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 5
+		         and: 6
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame skipTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 14.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 0
+]
+
+{ #category : 'tests' }
+GameTests >> test089WhenPlayerIsInInitialSquaresOfTheSecondLapAndAnotherPlayerLandsOnMoonWalkThenItGoesBackToTheFirstLap [
+
+	| someDice someCells aGame |
+	someDice := OrderedCollection with:
+		            (CustomDie withRolls: #( 10 3 6 3 10 18 )).
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 7 put: (MoonWalkCell withSteps: 3).
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: someDice
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 9
+		         and: 10
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 2
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 14.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 0.
+
+	aGame skipTurn.
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: aGame winner name equals: 'Apollo'
+]
+
+{ #category : 'tests' }
+GameTests >> test090WhenPlayerLandsOnBlackHoleInTheFirstSquaresOfTheFirstLapThenGoesBackToTheStart [
+
+	| someCells aGame |
+	someCells := (1 to: 15) collect: [ :i | RegularCell new ].
+	someCells at: 3 put: BlackHoleCell new.
+
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 2 )))
+		         createdWith: (FixedCellGenerator cells: someCells)
+		         withWormholesAt: 10
+		         and: 11
+		         onABoardSized: 15
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame lapsCompletedOf: 'Apollo') equals: 0
+]
+
+{ #category : 'tests' }
+GameTests >> test091WhenShipHasExactlyTheFuelNeededThenItMoves [
+
+	| aGame |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 5 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 18
+		         and: 19
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 11.
+
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1
+]
+
+{ #category : 'tests' }
+GameTests >> test092ErrorWhenGameIsOverAndAPlayerSkipsTurn [
+
+	| aGame |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 20 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+
+	self
+		should: [ aGame skipTurn ]
+		raise: Error
+		withMessageText: 'game is over!'
+]
+
+{ #category : 'tests' }
+GameTests >> test093ErrorWhenGameIsOverAndAPlayerPlaysACard [
+
+	| aGame accelerationCard |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 20 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Acceleration new.
+				         Ally new }.
+
+	accelerationCard := (aGame deckOf: 'Apollo') first.
+	aGame playTurn.
+
+	self
+		should: [
+		aGame playCard: accelerationCard from: 'Apollo' to: 'Apollo' ]
+		raise: Error
+		withMessageText: 'game is over!'
+]
+
+{ #category : 'tests' }
+GameTests >> test094ErrorWhenRankingsAreAskedBeforeTheGameIsOver [
+
+	| aGame |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 3 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	aGame playTurn.
+
+	self
+		should: [ aGame rankings ]
+		raise: Error
+		withMessageText: 'Game is not over'
+]
+
+{ #category : 'tests' }
+GameTests >> test095WhenRepeatCardIsUsedBeforeAnyShipLandedThenNothingHappens [
+
+	| aGame repeatCard |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 3 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Repeat new.
+				         Ally new }.
+
+	repeatCard := (aGame deckOf: 'Apollo') first.
+	aGame playCard: repeatCard from: 'Apollo' to: 'Orion'.
+
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame positions at: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+GameTests >> test096ErrorWhenAShipPlaysAnAllyCardWithItselfThenTheCardIsKept [
+
+	| aGame allyCard |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 3 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Ally new.
+				         Acceleration new }.
+
+	allyCard := (aGame deckOf: 'Apollo') first.
+
+	self
+		should: [ aGame playCard: allyCard from: 'Apollo' to: 'Apollo' ]
+		raise: Error
+		withMessageText: 'A ship cannot ally with itself'.
+	self assert: ((aGame deckOf: 'Apollo') includes: allyCard)
+]
+
+{ #category : 'tests' }
+GameTests >> test097ErrorWhenAShipPlaysACardItDoesNotHaveThenNoEffectIsApplied [
+
+	| aGame |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 4 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         NullCard new.
+				         NullCard new }.
+
+	self
+		should: [ aGame playCard: Acceleration new from: 'Apollo' to: 'Apollo' ]
+		raise: Error
+		withMessageText: 'Apollo does not have a Acceleration card'.
+
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 5
+]
+
+{ #category : 'tests' }
+GameTests >> test098ErrorWhenACardTargetsAShipThatDoesNotExistThenTheCardIsKept [
+
+	| aGame overloadCard |
+	aGame := SpaceShipGame
+		         withShipsNamed: #( 'Apollo' 'Orion' )
+		         playedWith: (OrderedCollection with: (CustomDie withRolls: #( 4 )))
+		         createdWith:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         withWormholesAt: 10
+		         and: 18
+		         onABoardSized: 20
+		         whichToParsecsIs: 100
+		         forLaps: 1
+		         withRewards: (FuelBuffReward by: 0)
+		         andDeck: {
+				         Overload new.
+				         Ally new }.
+
+	overloadCard := (aGame deckOf: 'Apollo') first.
+
+	self
+		should: [ aGame playCard: overloadCard from: 'Apollo' to: 'Nobody' ]
+		raise: Error
+		withMessageText: 'No ship name found'.
+	self assert: ((aGame deckOf: 'Apollo') includes: overloadCard)
+]
+
+{ #category : 'tests' }
+GameTests >> test099ErrorWhenLookingForACardTheShipDoesNotHave [
+
+	| apollo |
+	apollo := Ship withName: 'Apollo' and: 10.
+
+	self
+		should: [ apollo findCardOfClass: Reversal ]
+		raise: Error
+		withMessageText: 'Apollo does not have a Reversal card'
+]
+
+{ #category : 'tests' }
+GameTests >> test100ErrorWhenAShipIsCreatedWithoutFuel [
+
+	self
+		should: [ Ship withName: 'Apollo' and: 0 ]
+		raise: Error
+		withMessageText: 'Fuel capacity must be positive'
+]
+
+{ #category : 'tests' }
+GameTests >> test101ErrorWhenAShipTakesOrConsumesANegativeAmountOfFuel [
+
+	| apollo |
+	apollo := Ship withName: 'Apollo' and: 10.
+
+	self
+		should: [ apollo takeFuel: -1 ]
+		raise: Error
+		withMessageText: 'Fuel amount cannot be negative'.
+	self
+		should: [ apollo consumeFuel: -1 ]
+		raise: Error
+		withMessageText: 'Fuel amount cannot be negative'
+]
+
+{ #category : 'tests' }
+GameTests >> test102ErrorWhenFuelCapacityIsReducedToZero [
+
+	| apollo |
+	apollo := Ship withName: 'Apollo' and: 5.
+
+	self
+		should: [ apollo changeFuelCapacityBy: -5 ]
+		raise: Error
+		withMessageText: 'Fuel capacity must be positive'
+]
+
+{ #category : 'tests' }
+GameTests >> test103DiceMaxThrowIsTheSumOfTheMaxThrowOfEachDie [
+
+	| someDice |
+	someDice := Dice with: {
+			            (Die with: 6).
+			            (Die with: 4) }.
+
+	self assert: someDice maxThrow equals: 10
+]
+
+{ #category : 'tests' }
+GameTests >> test104DiceRewardTheShipOnlyWhenTheThrowIsTheMaxThrow [
+
+	| someDice apollo |
+	someDice := Dice with: { (CustomDie withRolls: #( 6 3 )) }.
+	apollo := Ship withName: 'Apollo' and: 10.
+
+	self
+		assert: (someDice throwFor: apollo rewardingWith: (FuelBuffReward by: 5))
+		equals: 6.
+	apollo refuel.
+	self assert: (apollo takeFuel: 15) equals: 15.
+
+	self
+		assert: (someDice throwFor: apollo rewardingWith: (FuelBuffReward by: 5))
+		equals: 3.
+	apollo refuel.
+	self assert: (apollo takeFuel: 16) equals: 0
+]
+
+{ #category : 'tests' }
+GameTests >> test105TurnManagerStartsWithTheFirstShipAndCyclesInOrder [
+
+	| apollo orion turnManager |
+	apollo := Ship withName: 'Apollo' and: 10.
+	orion := Ship withName: 'Orion' and: 10.
+	turnManager := TurnManager withShips: {
+			               apollo.
+			               orion }.
+
+	self assert: turnManager currentTurnsShip equals: apollo.
+	turnManager advanceToNextPlayer.
+	self assert: turnManager currentTurnsShip equals: orion.
+	turnManager advanceToNextPlayer.
+	self assert: turnManager currentTurnsShip equals: apollo
+]
+
+{ #category : 'tests' }
+GameTests >> test106ParsecsAreConvertedToCellsOfTheBoard [
+
+	| board |
+	board := Board
+		         withShips: { (Ship withName: 'Apollo' and: 10) }
+		         boardSize: 20
+		         lengthInParsecs: 10
+		         lapsToWin: 1
+		         wormholeStart: 18
+		         wormholeEnd: 19
+		         cellGenerator:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         cards: { NullCard new }.
+
+	self assert: (3 parsecs toCellsOf: board) equals: 6
+]
+
+{ #category : 'tests' }
+GameTests >> test107LightyearsAreConvertedToCellsOfTheBoardAtThreeLightyearsPerParsec [
+
+	| board |
+	board := Board
+		         withShips: { (Ship withName: 'Apollo' and: 10) }
+		         boardSize: 20
+		         lengthInParsecs: 10
+		         lapsToWin: 1
+		         wormholeStart: 18
+		         wormholeEnd: 19
+		         cellGenerator:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         cards: { NullCard new }.
+
+	self assert: (6 lightYears toCellsOf: board) equals: 4.
+	self assert: (5 lightYears toCellsOf: board) equals: 2
+]
+
+{ #category : 'tests' }
+GameTests >> test108FuelBuffRewardIncrementsTheFuelCapacityOfAShip [
+
+	| apollo |
+	apollo := Ship withName: 'Apollo' and: 10.
+
+	(FuelBuffReward by: 5) applyTo: apollo.
+	apollo refuel.
+
+	self assert: (apollo takeFuel: 15) equals: 15
+]
+
+{ #category : 'tests' }
+GameTests >> test109FuelDebuffRewardDecrementsTheFuelOfAShipWithoutGoingBelowZero [
+
+	| apollo orion |
+	apollo := Ship withName: 'Apollo' and: 10.
+	orion := Ship withName: 'Orion' and: 3.
+
+	(FuelDebuffReward by: 1) applyTo: apollo.
+	(FuelDebuffReward by: 5) applyTo: orion.
+
+	self assert: (apollo takeFuel: 10) equals: 0.
+	self assert: (apollo takeFuel: 9) equals: 9.
+	self assert: (orion takeFuel: 1) equals: 0
+]
+
+{ #category : 'tests' }
+GameTests >> test110RewardManagerAppliesTheOnlyRewardWithFullProbability [
+
+	| apollo rewardManager |
+	apollo := Ship withName: 'Apollo' and: 10.
+	rewardManager := RewardManager with: { ((FuelDebuffReward by: 1) -> 1) }.
+
+	rewardManager applyTo: apollo.
+
+	self assert: (apollo takeFuel: 10) equals: 0.
+	self assert: (apollo takeFuel: 9) equals: 9
+]
+
+{ #category : 'tests' }
+GameTests >> test111RepeatCardAppliesTheEffectOfTheLastLandedCellToTheTargetShip [
+
+	| apollo orion someCells board cardEnforcer |
+	apollo := Ship withName: 'Apollo' and: 40.
+	orion := Ship withName: 'Orion' and: 40.
+	someCells := (1 to: 20) collect: [ :i | RegularCell new ].
+	someCells at: 10 put: BlackHoleCell new.
+	board := Board
+		         withShips: {
+				         apollo.
+				         orion }
+		         boardSize: 20
+		         lengthInParsecs: 20
+		         lapsToWin: 1
+		         wormholeStart: 18
+		         wormholeEnd: 19
+		         cellGenerator: (FixedCellGenerator cells: someCells)
+		         cards: { NullCard new }.
+	cardEnforcer := CardEnforcer
+		                withShips: {
+				                apollo.
+				                orion }
+		                withBoard: board
+		                withTurnManager: (TurnManager withShips: {
+						                 apollo.
+						                 orion }).
+
+	orion playTurnIn: board withDiceResult: 14.
+	apollo playTurnIn: board withDiceResult: 9.
+	Repeat new use: cardEnforcer from: apollo target: 'Orion'.
+
+	self assert: (board indexOfCellContaining: apollo) equals: 6.
+	self assert: (board indexOfCellContaining: orion) equals: 11
+]
+
+{ #category : 'tests' }
+GameTests >> test112CardEnforcerKeepsAPermanentCardActiveUntilItIsCancelled [
+
+	| apollo board cardEnforcer accelerationCard cancellationCard anotherCancellationCard |
+	apollo := Ship withName: 'Apollo' and: 10.
+	board := Board
+		         withShips: { apollo }
+		         boardSize: 20
+		         lengthInParsecs: 20
+		         lapsToWin: 1
+		         wormholeStart: 18
+		         wormholeEnd: 19
+		         cellGenerator:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         cards: { NullCard new }.
+	cardEnforcer := CardEnforcer
+		                withShips: { apollo }
+		                withBoard: board
+		                withTurnManager: (TurnManager withShips: { apollo }).
+	accelerationCard := Acceleration new.
+	cancellationCard := Cancellation new.
+	anotherCancellationCard := Cancellation new.
+	apollo
+		giveCard: accelerationCard;
+		giveCard: cancellationCard;
+		giveCard: anotherCancellationCard.
+
+	cardEnforcer playCard: accelerationCard from: apollo target: 'Apollo'.
+	cardEnforcer
+		playCard: cancellationCard
+		from: apollo
+		target: accelerationCard.
+
+	self
+		should: [
+			cardEnforcer
+				playCard: anotherCancellationCard
+				from: apollo
+				target: accelerationCard ]
+		raise: Error
+		withMessageText: 'There is no such active card'.
+
+	apollo playTurnIn: board withDiceResult: 3.
+
+	self assert: (board indexOfCellContaining: apollo) equals: 4
+]
+
+{ #category : 'tests' }
+GameTests >> test113CardEnforcerCannotRedoWhenNoCardWasPlayed [
+
+	| apollo board cardEnforcer redoCard |
+	apollo := Ship withName: 'Apollo' and: 10.
+	board := Board
+		         withShips: { apollo }
+		         boardSize: 20
+		         lengthInParsecs: 20
+		         lapsToWin: 1
+		         wormholeStart: 18
+		         wormholeEnd: 19
+		         cellGenerator:
+		         (FixedCellGenerator withAllRegularCellAmount: 20)
+		         cards: { NullCard new }.
+	cardEnforcer := CardEnforcer
+		                withShips: { apollo }
+		                withBoard: board
+		                withTurnManager: (TurnManager withShips: { apollo }).
+	redoCard := Redo new.
+	apollo giveCard: redoCard.
+
+	self
+		should: [ cardEnforcer playCard: redoCard from: apollo target: 'Apollo' ]
+		raise: Error
+		withMessageText: 'There is no card to redo'
+]
+
+{ #category : 'tests' }
+GameTests >> test114NullShipRespondsToTheAllyProtocolWithoutEffects [
+
+	| nullShip |
+	nullShip := NullShip new.
+
+	self assert: (nullShip takeFuel: 5) equals: 0.
+	self
+		assert: (nullShip allyWith: (Ship withName: 'Apollo' and: 10))
+		equals: nullShip.
+	self assert: (nullShip applyPenaltyIn: nil) equals: nullShip.
+	self assert: nullShip restoreFuel equals: nullShip.
+	self assert: nullShip verifyCanRestoreFuel equals: nullShip
+]
+
+{ #category : 'tests' }
+GameTests >> test115NullCardCannotBePlayed [
+
+	self
+		should: [ NullCard new verifyCanBePlayedBy: nil with: nil ]
+		raise: Error
+		withMessageText: 'There is no card to redo'.
+	self
+		should: [ NullCard new use: nil from: nil target: nil ]
+		raise: Error
+		withMessageText: 'There is no card to redo'
+]
+
+{ #category : 'tests' }
+GameTests >> test116AbstractCardsAndRewardsMustBeSpecialized [
+
+	self should: [ Card new use: nil from: nil target: nil ] raise: Error.
+	self should: [ Card new verifyCanBePlayedBy: nil with: nil ] raise: Error.
+	self should: [ Permanent new removeEffectsWith: nil ] raise: Error.
+	self should: [ Reward new applyTo: nil ] raise: Error
+]
+
+{ #category : 'tests' }
+GameTests >> test117AbstractCellsAndCellStatesMustBeSpecialized [
+
+	self should: [ Cell new applyEffectTo: nil in: nil ] raise: Error.
+	self should: [ Cell new applyInvertedEffectTo: nil in: nil ] raise: Error.
+	self
+		should: [ CellState new applyEffectFrom: nil to: nil in: nil ]
+		raise: Error.
+	self should: [ CellState new invert ] raise: Error
+]

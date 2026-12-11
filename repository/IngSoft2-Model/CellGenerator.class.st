@@ -10,7 +10,38 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
+CellGenerator class >> defaultWithCellCount: aNumberOfCells andMaxThrow: aMaxThrow [
+
+	^ self withCellCount: aNumberOfCells andDistribution: {
+			  {
+				  0.3.
+				  [ RegularCell new ] }.
+			  {
+				  0.1.
+				  [ CardCell new ] }.
+			  {
+				  0.2.
+				  [ BlackHoleCell new ] }.
+			  {
+				  0.2.
+				  [ HyperGravityCell requiringMinimumRoll: aMaxThrow atRandom ] }.
+			  {
+				  0.1.
+				  [ MoonWalkCell withSteps: 3 ] }.
+			  {
+				  0.08.
+				  [
+				  HyperJumpCell withLengths: {
+						  2 parsecs.
+						  5 lightYears.
+						  7 parsecs } ] }.
+			  {
+				  0.02.
+				  [ AtomicBombCell new ] } }
+]
+
+{ #category : 'validation' }
 CellGenerator class >> verifyValidityOf: someProbabilities [
 
 	| probabilitiesSum |
@@ -20,7 +51,7 @@ CellGenerator class >> verifyValidityOf: someProbabilities [
 		Error signal: 'probabilities should sum one in total' ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 CellGenerator class >> withCellCount: aNumberOfCells andDistribution: aDistribution [
 
 	self verifyValidityOf: aDistribution.

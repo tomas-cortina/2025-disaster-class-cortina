@@ -5,27 +5,32 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-NullShip >> applyPenaltyIn: gameboard [
+{ #category : 'alliances' }
+NullShip >> allyWith: aShip [
 
 	^ self
 ]
 
-{ #category : 'accessing' }
-NullShip >> consumeFuel: anAmountOfFuel [ 
-
-	^ 0
-]
-
-{ #category : 'as yet unclassified' }
-NullShip >> refuel [ 
+{ #category : 'penalties' }
+NullShip >> applyPenaltyIn: aBoard [
 
 	^ self
-
 ]
 
-{ #category : 'accessing' }
-NullShip >> takeFuel: anAmountOfFuel [ 
+{ #category : 'fuel' }
+NullShip >> restoreFuel [
+
+	^ self
+]
+
+{ #category : 'fuel' }
+NullShip >> takeFuel: anAmountOfFuel [
 
 	^ 0
+]
+
+{ #category : 'fuel' }
+NullShip >> verifyCanRestoreFuel [
+
+	^ self
 ]

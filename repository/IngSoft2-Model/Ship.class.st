@@ -9,25 +9,34 @@ Class {
 		'diceAdjustment',
 		'cards',
 		'requiredRoll',
-		'ally'
+		'ally',
+		'fuelHistory'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'validation' }
+Ship class >> validateFuelCapacity: aFuelCapacity [
+
+	aFuelCapacity > 0 ifFalse: [
+		Error signal: 'Fuel capacity must be positive' ]
+]
+
+{ #category : 'instance creation' }
 Ship class >> withName: aName and: aFuelAmount [
 
+	self validateFuelCapacity: aFuelAmount.
 	^ self new initializeWith: aName and: aFuelAmount
 ]
 
-{ #category : 'as yet unclassified' }
-Ship >> allyWith: aSpaceship [
+{ #category : 'alliances' }
+Ship >> allyWith: aShip [
 
-	ally := aSpaceship
+	ally := aShip
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'penalties' }
 Ship >> applyPenaltyIn: aBoard [
 
 	self refuel.
@@ -36,53 +45,77 @@ Ship >> applyPenaltyIn: aBoard [
 	aBoard moveShipToStart: self
 ]
 
-{ #category : 'accessing' }
+{ #category : 'cards' }
 Ship >> cards [
 
-	^ cards
+	^ cards copy
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'modifiers' }
 Ship >> changeDiceAdjustmentBy: anAmount [
 
 	diceAdjustment := diceAdjustment + anAmount
 ]
 
-{ #category : 'as yet unclassified' }
-Ship >> changeFuelCapacityBy: anAmount [ 
+{ #category : 'fuel' }
+Ship >> changeFuelCapacityBy: anAmount [
 
+	self class validateFuelCapacity: fuelCapacity + anAmount.
 	fuelCapacity := fuelCapacity + anAmount.
-	fuel := fuelCapacity min: fuel
-
+	fuel := fuel min: fuelCapacity
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'modifiers' }
 Ship >> changeRequiredRollTo: aRequiredRoll [
 
 	requiredRoll := aRequiredRoll
 ]
 
-{ #category : 'accessing' }
+{ #category : 'fuel' }
 Ship >> consumeFuel: anAmount [
 
-	| cost |
-	cost := anAmount abs.
-	fuel := fuel - cost
+	self validateFuelAmount: anAmount.
+	fuel := fuel - anAmount max: 0
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'cards' }
+Ship >> discardRandomCard [
+
+	cards ifNotEmpty: [ cards remove: cards atRandom ]
+]
+
+{ #category : 'cards' }
 Ship >> findCardOfClass: aCardClass [
 
-	^ cards detect: [ :c | c class = aCardClass ] ifNone: [ nil ]
+	^ cards
+		  detect: [ :card | card class = aCardClass ]
+		  ifNone: [ self signalDoesNotHave: aCardClass ]
 ]
 
-{ #category : 'as yet unclassified' }
-Ship >> giveCard: aCard [ 
+{ #category : 'alliances' }
+Ship >> formAllianceWith: aShip [
+
+	aShip = self ifTrue: [
+		Error signal: 'A ship cannot ally with itself' ].
+	self allyWith: aShip.
+	aShip allyWith: self
+]
+
+{ #category : 'fuel' }
+Ship >> fuelAtStartOfPenultimateTurn [
+
+	^ fuelHistory
+		  at: fuelHistory size - 1
+		  ifAbsent: [ Error signal: name , ' has not played two turns' ]
+]
+
+{ #category : 'cards' }
+Ship >> giveCard: aCard [
 
 	cards add: aCard
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'initialization' }
 Ship >> initializeWith: aName and: aFuelAmount [
 
 	name := aName.
@@ -93,27 +126,37 @@ Ship >> initializeWith: aName and: aFuelAmount [
 	diceAdjustment := 0.
 	requiredRoll := 0.
 	ally := NullShip new.
+	fuelHistory := OrderedCollection new
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
+Ship >> land: anAmount in: aBoard [
+
+	self
+		travel: anAmount
+		in: aBoard
+		doing: [ aBoard landShip: self by: anAmount ]
+]
+
+{ #category : 'penalties' }
 Ship >> loseTurn [
 
 	lostTurns := lostTurns + 1
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'penalties' }
 Ship >> lostATurn [
 
-	lostTurns := (lostTurns - 1) max: 0
+	lostTurns := lostTurns - 1 max: 0
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
 Ship >> move: anAmount in: aBoard [
 
-	self useAllyFuelIfNecessary: anAmount in: aBoard.
-	fuel < anAmount abs ifTrue: [ ^ self applyPenaltyIn: aBoard ].
-	self consumeFuel: anAmount.
-	aBoard moveShip: self by: anAmount
+	self
+		travel: anAmount
+		in: aBoard
+		doing: [ aBoard moveShip: self by: anAmount ]
 ]
 
 { #category : 'accessing' }
@@ -122,53 +165,112 @@ Ship >> name [
 	^ name
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 Ship >> playTurnIn: aBoard withDiceResult: aDiceResult [
 
-	| anAdjustedDiceResult |
+	self recordFuel.
 	lostTurns > 0 ifTrue: [ ^ self lostATurn ].
 	aDiceResult < requiredRoll ifTrue: [ ^ self ].
 	requiredRoll := 0.
-	anAdjustedDiceResult := aDiceResult + diceAdjustment.
-	self move: anAdjustedDiceResult in: aBoard
+	self land: aDiceResult + diceAdjustment in: aBoard
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'fuel' }
+Ship >> recordFuel [
+
+	fuelHistory add: fuel
+]
+
+{ #category : 'fuel' }
 Ship >> refuel [
 
 	fuel := fuelCapacity
 ]
 
-{ #category : 'as yet unclassified' }
-Ship >> takeFuel: anAmountOfFuel [ 
+{ #category : 'fuel' }
+Ship >> restoreAllyFuel [
 
+	ally restoreFuel
+]
+
+{ #category : 'fuel' }
+Ship >> restoreFuel [
+
+	fuel := self fuelAtStartOfPenultimateTurn
+]
+
+{ #category : 'cards' }
+Ship >> signalDoesNotHave: aCardClass [
+
+	^ Error signal:
+		  name , ' does not have a ' , aCardClass name , ' card'
+]
+
+{ #category : 'playing' }
+Ship >> skipTurn [
+
+	self recordFuel.
+	self refuel
+]
+
+{ #category : 'fuel' }
+Ship >> takeFuel: anAmountOfFuel [
+
+	self validateFuelAmount: anAmountOfFuel.
 	anAmountOfFuel > fuel ifTrue: [ ^ 0 ].
-
 	fuel := fuel - anAmountOfFuel.
-
 	^ anAmountOfFuel
-
-
-
 ]
 
-{ #category : 'as yet unclassified' }
-Ship >> useAllyFuelIfNecessary: amountOfSteps in: aBoard [
+{ #category : 'moving' }
+Ship >> travel: anAmount in: aBoard doing: aMovement [
 
-	| allyFuel |
-	fuel <= amountOfSteps abs ifFalse: [ ^ self ].
-
-	allyFuel := ally takeFuel: amountOfSteps - fuel + 1.
-
-	fuel := fuel + allyFuel.
-
-	fuel <= amountOfSteps abs ifTrue: [ ally applyPenaltyIn: aBoard ]
+	self useAllyFuelIfNecessary: anAmount in: aBoard.
+	fuel < anAmount abs ifTrue: [ ^ self applyPenaltyIn: aBoard ].
+	self consumeFuel: anAmount abs.
+	aMovement value
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'fuel' }
+Ship >> useAllyFuelIfNecessary: anAmount in: aBoard [
+
+	| missingFuel |
+	missingFuel := anAmount abs - fuel.
+	missingFuel > 0 ifFalse: [ ^ self ].
+	fuel := fuel + (ally takeFuel: missingFuel).
+	fuel < anAmount abs ifTrue: [ ally applyPenaltyIn: aBoard ]
+]
+
+{ #category : 'cards' }
 Ship >> useCard: aCard [
 
-	cards remove: aCard ifAbsent: [
-		Error signal:
-			self name , ' does not have a ' , aCard class name , ' card' ]
+	self verifyHas: aCard.
+	cards remove: aCard
+]
+
+{ #category : 'validation' }
+Ship >> validateFuelAmount: anAmount [
+
+	anAmount < 0 ifTrue: [ Error signal: 'Fuel amount cannot be negative' ]
+]
+
+{ #category : 'fuel' }
+Ship >> verifyCanRestoreFuel [
+
+	self fuelAtStartOfPenultimateTurn
+]
+
+{ #category : 'fuel' }
+Ship >> verifyCanRestoreFuelWithAlly [
+
+	self verifyCanRestoreFuel.
+	ally verifyCanRestoreFuel
+]
+
+{ #category : 'cards' }
+Ship >> verifyHas: aCard [
+
+	cards
+		detect: [ :card | card == aCard ]
+		ifNone: [ self signalDoesNotHave: aCard class ]
 ]

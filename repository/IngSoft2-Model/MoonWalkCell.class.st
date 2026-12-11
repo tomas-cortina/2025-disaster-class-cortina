@@ -8,25 +8,26 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-MoonWalkCell class >> withSteps: n [
+{ #category : 'instance creation' }
+MoonWalkCell class >> withSteps: aNumberOfSteps [
 
-	^ self new initializeWithSteps: n
+	^ self new initializeWithSteps: aNumberOfSteps
 ]
 
-{ #category : 'as yet unclassified' }
-MoonWalkCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+MoonWalkCell >> applyInvertedEffectTo: aShip in: aBoard [
 
-	| allOtherShips |
-	allOtherShips := aBoard ships reject: [ :each | each = aShip ].
-
-	allOtherShips do: [ :ship |
-		ship move: stepsBack negated in: aBoard ]
+	aBoard moveAll: stepsBack except: aShip
 ]
 
-{ #category : 'as yet unclassified' }
-MoonWalkCell >> initializeWithSteps: n [
+{ #category : 'effects' }
+MoonWalkCell >> applyNormalEffectTo: aShip in: aBoard [
 
-	super initialize.
-	stepsBack := n
+	aBoard moveAll: stepsBack negated except: aShip
+]
+
+{ #category : 'initialization' }
+MoonWalkCell >> initializeWithSteps: aNumberOfSteps [
+
+	stepsBack := aNumberOfSteps
 ]

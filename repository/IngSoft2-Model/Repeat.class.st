@@ -5,7 +5,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 Repeat >> use: aCardEnforcer from: aShip target: aTarget [ 
 
 	| ship |

@@ -9,19 +9,21 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 TurnManager class >> withShips: someShips [
 
+	someShips isEmpty ifTrue: [
+		Error signal: 'Must have at least one ship' ].
 	^ self new initializeWithShips: someShips
 ]
 
-{ #category : 'initialization' }
+{ #category : 'turns' }
 TurnManager >> advanceToNextPlayer [
 
 	shipTurnIndex := shipTurnIndex \\ ships size + 1
 ]
 
-{ #category : 'initialization' }
+{ #category : 'turns' }
 TurnManager >> currentTurnsShip [
 
 	^ ships at: shipTurnIndex
@@ -31,6 +33,23 @@ TurnManager >> currentTurnsShip [
 TurnManager >> initializeWithShips: someShips [
 
 	ships := someShips.
-	shipTurnIndex := 1.
-	^ self
+	shipTurnIndex := 1
+]
+
+{ #category : 'turns' }
+TurnManager >> playTurnWith: someDice in: aBoard rewardingWith: someRewards [
+
+	| ship |
+	ship := self currentTurnsShip.
+	ship
+		playTurnIn: aBoard
+		withDiceResult: (someDice throwFor: ship rewardingWith: someRewards).
+	self advanceToNextPlayer
+]
+
+{ #category : 'turns' }
+TurnManager >> skipTurn [
+
+	self currentTurnsShip skipTurn.
+	self advanceToNextPlayer
 ]

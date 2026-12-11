@@ -5,8 +5,8 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-Instantaneous >> verifyCanBePlayedBy: aSpaceship with: aTurnManager [ 
+{ #category : 'playing' }
+Instantaneous >> verifyCanBePlayedBy: aShip with: aTurnManager [
 
-	^ true
+	^ self
 ]

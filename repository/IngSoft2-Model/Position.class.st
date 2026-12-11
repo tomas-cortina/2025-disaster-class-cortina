@@ -9,7 +9,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 Position class >> laps: lapsAmount cell: currentCell [
 
 	^ self new initializeWithLaps: lapsAmount withCell: currentCell

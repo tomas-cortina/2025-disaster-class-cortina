@@ -10,31 +10,26 @@ Class {
 }
 
 { #category : 'initialization' }
-Ally >> initialize [ 
-	primaryAlly := NullShip new.
-	secondaryAlly := NullShip new.
+Ally >> initialize [
 
+	primaryAlly := NullShip new.
+	secondaryAlly := NullShip new
 ]
 
-{ #category : 'initialization' }
-Ally >> removeEffectsWith: aCardEnforcer [ 
+{ #category : 'removing' }
+Ally >> removeEffectsWith: aCardEnforcer [
 
 	primaryAlly allyWith: NullShip new.
-	secondaryAlly allyWith: NullShip new.
-
-
+	secondaryAlly allyWith: NullShip new
 ]
 
-{ #category : 'initialization' }
-Ally >> use: aCardEnforcer from: aShip target: aTarget [ 
+{ #category : 'playing' }
+Ally >> use: aCardEnforcer from: aShip target: aTarget [
 
 	| anotherShip |
 	anotherShip := aCardEnforcer findShip: aTarget.
-
-	aCardEnforcer createAlliance: anotherShip.
-
+	aShip formAllianceWith: anotherShip.
 	primaryAlly := aShip.
 	secondaryAlly := anotherShip.
-	
 	aCardEnforcer addActiveCardEffect: self
 ]

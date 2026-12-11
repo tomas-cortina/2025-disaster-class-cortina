@@ -37,7 +37,7 @@ Board class >> validateIsPositive: aLengthInParsecs and: aLapCount andAlsoStart:
 Board class >> withShips: someShips boardSize: aBoardSize lengthInParsecs: aLengthInParsecs lapsToWin: aLapCount wormholeStart: aWormholeStartLocation wormholeEnd: aWormholeEndLocation cellGenerator: aCellGenerator cards: someCards [
 
 	self
-		validateIsPositive:aLengthInParsecs
+		validateIsPositive: aLengthInParsecs
 		and: aLapCount
 		andAlsoStart: aWormholeStartLocation
 		andEnd: aWormholeEndLocation
@@ -53,35 +53,49 @@ Board class >> withShips: someShips boardSize: aBoardSize lengthInParsecs: aLeng
 		  andCards: someCards
 ]
 
-{ #category : 'removing' }
-Board >> anyShipCompletedAllLaps [
+{ #category : 'moving' }
+Board >> absolutePositionOf: aShip [
 
-	^ lapsPerShip anySatisfy: [ :lapsByEachShip |
-		  lapsByEachShip >= lapsToWin ]
+	^ (self lapsCompletedOf: aShip) * map size
+	  + (self indexOfCellContaining: aShip) - 1
 ]
 
-{ #category : 'as yet unclassified' }
-Board >> applyEffectTo: aShip [
+{ #category : 'laps' }
+Board >> addLapTo: aShip [
 
-	| cell |
-	cell := self whereIs: aShip.
-	cell applyEffectTo: aShip in: self.
-	lastCellLanded := cell
+	self place: aShip at: (self absolutePositionOf: aShip) + map size
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'effects' }
 Board >> applyLastCardEffectTo: aShip [
 
 	lastCellLanded applyEffectTo: aShip in: self
 ]
 
-{ #category : 'initialization' }
-Board >> incrementLapsFor: aShip [
+{ #category : 'accessing' }
+Board >> cellAt: anIndex [
 
-	lapsPerShip at: aShip put: (self lapsCompletedOf: aShip) + 1
+	^ map
+		  at: anIndex
+		  ifAbsent: [ Error signal: 'Cell index out of bounds' ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'effects' }
+Board >> dealRandomCardTo: aShip [
+
+	aShip giveCard: possibleCards atRandom copy
+]
+
+{ #category : 'game state' }
+Board >> gameState [
+
+	^ ships
+		  detect: [ :ship | (self lapsCompletedOf: ship) >= lapsToWin ]
+		  ifFound: [ :winner | GameOver wonBy: winner ]
+		  ifNone: [ GameInProgress new ]
+]
+
+{ #category : 'accessing' }
 Board >> indexOfCellContaining: aShip [
 
 	^ map indexOf: (self whereIs: aShip)
@@ -91,12 +105,12 @@ Board >> indexOfCellContaining: aShip [
 Board >> initializeWith: someShips lengthInParsecs: aLengthInParsecs laps: aLapCount wormholeStart: aWormholeStartLocation wormholeEnd: aWormholeEndLocation CellGenerator: aCellGenerator andCards: someCards [
 
 	ships := someShips.
-	lastCellLanded := RegularCell initialize.
+	lastCellLanded := RegularCell new.
 	lapsToWin := aLapCount.
 	lengthInParsecs := aLengthInParsecs.
 	lapsPerShip := Dictionary
 		               newFromKeys: ships
-		               andValues: (someShips collect: [ :_ | 0 ]).
+		               andValues: (someShips collect: [ :each | 0 ]).
 	possibleCards := someCards.
 	map := aCellGenerator generate.
 	WormholeCell
@@ -106,117 +120,92 @@ Board >> initializeWith: someShips lengthInParsecs: aLengthInParsecs laps: aLapC
 	self placeAllShipsAtStart: ships
 ]
 
-{ #category : 'initialization' }
-Board >> initializeWith: someShips lengthInParsecs: aLengthInParsecs laps: aLapCount wormholeStart: aWormholeStartLocation wormholeEnd: aWormholeEndLocation andCellGenerator: aCellGenerator [
+{ #category : 'effects' }
+Board >> invertCellAt: anIndex [
 
-	ships := someShips.
-	lastCellLanded := RegularCell initialize.
-	lapsToWin := aLapCount.
-	lengthInParsecs := aLengthInParsecs.
-	lapsPerShip := Dictionary
-		               newFromKeys: ships
-		               andValues: (someShips collect: [ :_ | 0 ]).
-	map := aCellGenerator generate.
-	WormholeCell
-		newPairIn: map
-		at: aWormholeStartLocation
-		and: aWormholeEndLocation.
-	self placeAllShipsAtStart: ships
+	(self cellAt: anIndex) invert
 ]
 
-{ #category : 'removing' }
-Board >> insertShip: aShip at: newIndex [
+{ #category : 'moving' }
+Board >> landShip: aShip by: anAmount [
 
-	| newCell |
-	newCell := map at: newIndex.
-	newCell enters: aShip
+	lastCellLanded := self moveShip: aShip by: anAmount.
+	lastCellLanded applyEffectTo: aShip in: self
 ]
 
-{ #category : 'initialization' }
+{ #category : 'laps' }
 Board >> lapsCompletedOf: aShip [
 
-	^ lapsPerShip at: aShip ifAbsent: [ 0 ]
+	^ lapsPerShip at: aShip
 ]
 
-{ #category : 'initialization' }
-Board >> mapSize [
+{ #category : 'moving' }
+Board >> moveAll: anAmount except: aShip [
 
-	^ map size
+	(ships reject: [ :ship | ship = aShip ]) do: [ :ship |
+		ship move: anAmount in: self ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
 Board >> moveAllToStart [
 
-	self ships do: [ :ship | self moveShipToStart: ship ]
+	ships do: [ :ship | self moveShipToStart: ship ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
 Board >> moveShip: aShip by: anAmount [
 
-	| previousIndex newIndex boardSize cellsToMove |
-	cellsToMove := anAmount toCellsOf: self.
-	previousIndex := self indexOfCellContaining: aShip.
-	boardSize := map size.
-	newIndex := previousIndex + cellsToMove - 1 \\ boardSize + 1.
-
-	self remove: aShip at: previousIndex.
-	self insertShip: aShip at: newIndex.
-
-	previousIndex + cellsToMove - 1 // boardSize
-	> (previousIndex - 1 // boardSize) ifTrue: [
-		self incrementLapsFor: aShip ]
+	^ self
+		  place: aShip
+		  at: (self absolutePositionOf: aShip) + (anAmount toCellsOf: self)
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
 Board >> moveShipToStart: aShip [
 
-	(self whereIs: aShip) leaves: aShip.
-	(map at: 1) enters: aShip
+	self place: aShip at: (self lapsCompletedOf: aShip) * map size
 ]
 
-{ #category : 'initialization' }
+{ #category : 'accessing' }
 Board >> parsecsPerCell [
 
 	^ map size // lengthInParsecs
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'moving' }
+Board >> place: aShip at: anAbsolutePosition [
+
+	| position destination |
+	position := anAbsolutePosition max: 0.
+	destination := map at: position \\ map size + 1.
+	(self whereIs: aShip) leaves: aShip.
+	destination enters: aShip.
+	lapsPerShip at: aShip put: position // map size.
+	^ destination
+]
+
+{ #category : 'initialization' }
 Board >> placeAllShipsAtStart: someShips [
 
 	(map at: 1) entersAll: someShips
 ]
 
-{ #category : 'as yet unclassified' }
-Board >> possibleCards [
+{ #category : 'laps' }
+Board >> subtractLapTo: aShip [
 
-	^ possibleCards
+	self place: aShip at: (self absolutePositionOf: aShip) - map size
 ]
 
-{ #category : 'removing' }
-Board >> remove: aShip at: someIndex [
+{ #category : 'moving' }
+Board >> transport: aShip to: aCell [
 
-	| oldCell |
-	oldCell := map at: someIndex.
-	oldCell leaves: aShip
+	self
+		place: aShip
+		at: (self lapsCompletedOf: aShip) * map size + (map indexOf: aCell) - 1
 ]
 
-{ #category : 'removing' }
-Board >> shipThatCompletedAllLaps [
-
-	^ ships
-		  detect: [ :ship | (self lapsCompletedOf: ship) >= lapsToWin ]
-		  ifNone: [ Error signal: 'There is no winner yet' ]
-]
-
-{ #category : 'initialization' }
-Board >> ships [
-
-	^ ships
-]
-
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 Board >> whereIs: aShip [
 
-	^ map detect: [ :each | each includes: aShip ]
-		ifNone: [ self error: 'Ship not found on board' ].
+	^ map detect: [ :cell | cell includes: aShip ]
 ]

@@ -5,8 +5,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-BlackHoleCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+BlackHoleCell >> applyInvertedEffectTo: aShip in: aBoard [
+
+	aShip move: 4 in: aBoard
+]
+
+{ #category : 'effects' }
+BlackHoleCell >> applyNormalEffectTo: aShip in: aBoard [
 
 	aShip move: -4 in: aBoard
 ]
